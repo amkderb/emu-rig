@@ -23,17 +23,21 @@ jobs:
           APK_URL: https://github.com/amkderb/gates/releases/download/latest/gates-arm64-d4f9e54.apk
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq android-tools-adb
-          for i in $(seq 1 60); do adb connect localhost:5555 && adb get-state 2>/dev/null | grep -q device && break; sleep 5; done
+          adb start-server >/dev/null 2>&1 || true
+          for i in $(seq 1 30); do adb connect localhost:5555 >/dev/null 2>&1 || true; sleep 2; done
           adb devices
-          for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; done
-          echo boot_completed=$(adb shell getprop sys.boot_completed | tr -d '\r')
+          S=$(adb devices | awk '/device$/{print $1; exit}')
+          echo "using device: $S"
+          for i in $(seq 1 120); do [ "$(adb -s $S shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; done
+          echo boot_completed=$(adb -s $S shell getprop sys.boot_completed | tr -d '\r')
+          adb -s $S shell getprop ro.product.cpu.abilist || true
           curl -sSL "$APK_URL" -o gates.apk
           ls -l gates.apk
-          adb install -r gates.apk || echo INSTALL_FAILED
-          adb shell pm list packages | grep -i gates || echo NO_GATES_PACKAGE
-          adb shell monkey -p com.ace.gates -c android.intent.category.LAUNCHER 1 || echo LAUNCH_FAILED
+          adb -s $S install -r gates.apk || echo INSTALL_FAILED
+          adb -s $S shell pm list packages | grep -i gates || echo NO_GATES_PACKAGE
+          adb -s $S shell monkey -p com.ace.gates -c android.intent.category.LAUNCHER 1 || echo LAUNCH_FAILED
           sleep 10
-          adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+          adb -s $S shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
       - name: Tunnel
         run: |
           wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -O cloudflared
