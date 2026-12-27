@@ -35,9 +35,16 @@ jobs:
           ls -l gates.apk
           adb -s $S install -r gates.apk || echo INSTALL_FAILED
           adb -s $S shell pm list packages | grep -i gates || echo NO_GATES_PACKAGE
-          adb -s $S shell monkey -p com.ace.gates -c android.intent.category.LAUNCHER 1 || echo LAUNCH_FAILED
-          sleep 10
+          adb -s $S logcat -c || true
+          adb -s $S shell am start -n com.ace.gates/com.godot.game.GodotAppLauncher || adb -s $S shell monkey -p com.ace.gates -c android.intent.category.LAUNCHER 1 || echo LAUNCH_FAILED
+          sleep 25
+          echo "pidof: $(adb -s $S shell pidof com.ace.gates)"
           adb -s $S shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+          echo '=== LOGCAT ==='
+          adb -s $S logcat -d -t 400 | grep -iE 'godot|gates|AndroidRuntime|FATAL|vulkan|opengl|GLES|crash|SIGSEGV|libc' | tail -120 || true
+          echo '=== END LOGCAT ==='
+          adb -s $S exec-out screencap -p > gates-screen.png || true
+          ls -l gates-screen.png || true
       - name: Tunnel
         run: |
           wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -O cloudflared
