@@ -15,7 +15,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Start emulator
         run: |
-          docker run -d --name android --privileged --device /dev/kvm -p 6080:6080 -p 5555:5555 -e DEVICE="Samsung Galaxy S10" -e WEB_VNC=true budtmo/docker-android:emulator_11.0
+          docker run -d --name android --privileged --device /dev/kvm -p 6080:6080 -p 5555:5555 -e DEVICE="Pixel 5" -e SCREEN_WIDTH=1080 -e SCREEN_HEIGHT=2400 -e SCREEN_DENSITY=420 -e WEB_VNC=true budtmo/docker-android:emulator_14.0
           sleep 20
           docker ps
       - name: Install and launch Gates
