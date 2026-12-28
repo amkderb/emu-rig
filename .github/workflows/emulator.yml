@@ -20,7 +20,7 @@ jobs:
           docker ps
       - name: Install and launch Gates
         env:
-          APK_URL: https://github.com/amkderb/gates/releases/download/latest/gates-arm64-a923ccf.apk
+          APK_URL: https://github.com/amkderb/gates/releases/download/latest/gates-x86_64-a923ccf.apk
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq android-tools-adb
           adb start-server >/dev/null 2>&1 || true
